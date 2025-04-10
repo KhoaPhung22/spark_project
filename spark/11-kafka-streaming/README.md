@@ -3,7 +3,7 @@
 Kiểm tra kết nối tới 3 brokers
 
 ```shell
-telnet HOST1 HOST1
+telnet HOST1 PORT1
 telnet HOST2 PORT2
 telnet HOST3 PORT3 
 ```
@@ -20,8 +20,8 @@ docker run -ti --name kafka-streaming \
 -p 4040:4040 \
 -v ./:/spark \
 -v spark_lib:/opt/bitnami/spark/.ivy2 \
--e KAFKA_BOOTSTRAP_SERVERS='HOST1:PORT1,HOST2:PORT2,HOST3:PORT3' \
--e KAFKA_SASL_JAAS_CONFIG='org.apache.kafka.common.security.plain.PlainLoginModule required username="USERNAME" password="PASSWORD";' \
+-e KAFKA_BOOTSTRAP_SERVERS='113.160.15.232:9094' \
+-e KAFKA_SASL_JAAS_CONFIG='org.apache.kafka.common.security.plain.PlainLoginModule required username="kafka" password="UnigapKafka@2024";' \
 unigap/spark:3.5 spark-submit \
 --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 \
 /spark/11-kafka-streaming/kafka_streaming.py
