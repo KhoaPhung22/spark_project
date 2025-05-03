@@ -2,27 +2,27 @@ from datetime import datetime
 
 import requests
 from airflow import DAG
-from airflow.datasets import Dataset
 from airflow.hooks.base import BaseHook
 from airflow.models import TaskInstance
 from airflow.operators.python import PythonOperator
+from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 from airflow.providers.http.sensors.http import HttpSensor
+from airflow.providers.postgres.hooks.postgres import PostgresHook
+from airflow.utils.task_group import TaskGroup
 from pandas import json_normalize
 
-csv_ds = Dataset(uri='/tmp/processed_user.csv')
 
-
-def _extract_user(ti: TaskInstance):
+def _extract_user(ti: TaskInstance, page_no=1):
     conn = BaseHook.get_connection('user_api')
-    res = requests.get(conn.host + 'users?limit=10')
+    res = requests.get(conn.host + f'users?limit={page_size}&skip={(page_no - 1) * page_size}')
     res = res.json()
     print(res)
     users = res['users']
     ti.xcom_push(key='users', value=users)
 
 
-def _process_user(ti):
-    users = ti.xcom_pull(task_ids="extract_user", key='users')
+def _process_user(ti, page_no: int):
+    users = ti.xcom_pull(task_ids=f"user_processing_tg_{page_no}.extract_user", key='users')
     processed_users = [{
         'id': user['id'],
         'firstname': user['firstName'],
@@ -37,25 +37,83 @@ def _process_user(ti):
 
     processed_users = json_normalize(processed_users)
 
-    processed_users.to_csv(csv_ds.uri, index=False, header=False)
+    processed_users.to_csv(f'/tmp/processed_user_{page_no}.csv', index=False, header=False)
 
+
+def _store_user(page_no=1):
+    hook = PostgresHook(
+        postgres_conn_id='postgres',
+        database='postgres'
+    )
+
+    hook.copy_expert(
+        sql="COPY users FROM stdin WITH DELIMITER as ','",
+        filename=f'/tmp/processed_user_{page_no}.csv'
+    )
+
+
+pages = [1, 2, 3]
+
+page_size = 10
+
+user_processing_task_groups = []
+user_storing_task_groups = []
 
 with DAG('user_processing', start_date=datetime(2025, 1, 1), schedule_interval='@daily', catchup=False) as dag:
     is_api_available = HttpSensor(
         task_id='is_api_available',
         http_conn_id='user_api',
-        endpoint='users?limit=10'
+        endpoint='users?limit=10',
+        timeout=60,
+        poke_interval=20
     )
 
-    extract_user = PythonOperator(
-        task_id='extract_user',
-        python_callable=_extract_user
+    for page in pages:
+        with TaskGroup(group_id=f'user_processing_tg_{page}') as user_processing_tg:
+            extract_user = PythonOperator(
+                task_id='extract_user',
+                python_callable=_extract_user,
+                op_kwargs={'page_no': page}
+            )
+
+            process_user = PythonOperator(
+                task_id='process_user',
+                python_callable=_process_user,
+                op_kwargs={'page_no': page}
+            )
+
+            extract_user >> process_user
+
+            user_processing_task_groups.append(user_processing_tg)
+
+    create_table = SQLExecuteQueryOperator(
+        task_id='create_table',
+        conn_id='postgres',
+        database='postgres',
+        sql='''
+        DROP TABLE IF EXISTS users;
+        CREATE TABLE IF NOT EXISTS users (
+            id BIGINT NOT NULL,
+            firstname TEXT NOT NULL,
+            lastname TEXT NOT NULL,
+            country TEXT NOT NULL,
+            username TEXT NOT NULL,
+            password TEXT NOT NULL,
+            email TEXT NOT NULL,
+            age INTEGER NOT NULL,
+            gender TEXT NOT NULL
+        );
+        '''
     )
 
-    process_user = PythonOperator(
-        task_id='process_user',
-        python_callable=_process_user,
-        outlets=[csv_ds]
-    )
+    for page in pages:
+        with TaskGroup(group_id=f'user_storing_tg_{page}') as user_storing_tg:
+            store_user = PythonOperator(
+                task_id='store_user',
+                python_callable=_store_user,
+                op_kwargs={'page_no': page}
+            )
 
-    is_api_available >> extract_user >> process_user
+            user_storing_task_groups.append(user_storing_tg)
+
+    is_api_available >> user_processing_task_groups >> create_table >> user_storing_task_groups
