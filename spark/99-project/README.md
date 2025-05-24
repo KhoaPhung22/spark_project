@@ -59,6 +59,7 @@ Thiết kế db và viết chương trình đưa ra các báo cáo như sau:
 **Cách chạy chương trình sử dụng thư viện ngoài thông qua virtual env**
 
 ```
+(cd 99-project && zip -r browser.zip browser/*) &&
 docker container stop test-spark || true &&
 docker container rm test-spark || true &&
 docker run -ti --name test-spark \
@@ -76,6 +77,7 @@ venv-pack -o pyspark_venv.tar.gz &&
 spark-submit \
 --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1,org.postgresql:postgresql:42.7.3 \
 --archives pyspark_venv.tar.gz#environment \
+--py-files /spark/99-project/browser.zip \
 /spark/99-project/test.py"
 ```
 
