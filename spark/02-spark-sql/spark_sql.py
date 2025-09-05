@@ -11,7 +11,12 @@ if __name__ == '__main__':
     working_dir = os.getcwd()
     print("working_dir: " + working_dir)
 
-    spark_conf = conf.get_spark_conf()
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    print(f"base_dir: {base_dir}")
+
+    conf_path_file = base_dir + "/spark.conf"
+
+    spark_conf = conf.get_spark_conf(conf_path_file)
 
     spark = SparkSession \
         .builder \
@@ -23,7 +28,7 @@ if __name__ == '__main__':
     surveyDf = spark.read \
         .option("header", "true") \
         .option("inferSchema", "true") \
-        .csv(path="/data/spark-sql/survey.csv")
+        .csv(path="hdfs://namenode:8020/user/spark/data/spark-sql/survey.csv")
 
     log.info("survey df schema: ")
     surveyDf.printSchema()

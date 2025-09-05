@@ -1,15 +1,16 @@
 import configparser
-import os.path
+import os
 
 from pyspark import SparkConf
 
 
-def get_spark_conf():
-    util_folder = os.path.dirname(os.path.abspath(__file__))
-    print(f"util_folder: {util_folder}")
+def get_spark_conf(conf_path_file):
+    util_dir = os.path.dirname(os.path.abspath(__file__))
+    print(f"util_dir: {util_dir}")
 
+    print(f"conf_path_file: {conf_path_file}")
     conf = configparser.ConfigParser()
-    conf.read(util_folder + "/../spark.conf")
+    conf.read(conf_path_file)
 
     spark_conf = SparkConf()
 

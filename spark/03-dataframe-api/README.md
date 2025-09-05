@@ -1,35 +1,61 @@
-## 1. Tạo thư mục và copy file vào trong spark docker
+## 1. Tạo thư mục và copy file lên hdfs
 
 Tại thư mục `spark`, chạy các lệnh sau:
 
 **Tạo thư mục:**
 
 ```shell
-docker exec -ti spark-spark-worker-1 mkdir -p /data/dataframe-api
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -mkdir -p /user/spark/data/dataframe-api'
 ```
 
 **Kiểm tra:**
 
 ```shell
-docker exec -ti spark-spark-worker-1 ls -la /data/
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/'
 ```
 
 **Copy file từ host vào trong container:**
 
 ```shell
-docker cp 03-dataframe-api/data/survey.csv spark-spark-worker-1:/data/dataframe-api
+docker cp 03-dataframe-api/data/survey.csv hadoop-namenode-1:/tmp/
+```
+
+**Đẩy file lên hdfs:**
+
+```shell
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -put /tmp/survey.csv /user/spark/data/dataframe-api/ && hdfs dfs -chown -R spark:spark /user/spark'
+```
+
+**Kiểm tra**
+
+```shell
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/dataframe-api/'
 ```
 
 ## 2. Chạy chương trình
 
 ```shell
+(cd 03-dataframe-api && rm -f util.zip && zip -r util.zip util/*) &&
 docker container stop dataframe-api || true &&
 docker container rm dataframe-api || true &&
 docker run -ti --name dataframe-api \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \
-unigap/spark:3.5 spark-submit /spark/03-dataframe-api/dataframe_api.py
+-v spark_lib:/opt/bitnami/spark/.ivy2 \
+-e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
+-e PYSPARK_DRIVER_PYTHON='python' \
+-e PYSPARK_PYTHON='./environment/bin/python' \
+unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+source activate base &&
+conda activate pyspark_conda_env &&
+conda pack -f -o pyspark_conda_env.tar.gz &&
+spark-submit \
+--conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
+--py-files /spark/03-dataframe-api/util.zip,/spark/03-dataframe-api/spark.conf \
+--deploy-mode client \
+--master yarn \
+/spark/03-dataframe-api/dataframe_api.py"
 ```
 
 ## 3. Yêu cầu

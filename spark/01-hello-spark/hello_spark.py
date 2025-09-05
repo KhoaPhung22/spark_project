@@ -3,7 +3,6 @@ from pyspark.sql import *
 if __name__ == "__main__":
     spark = SparkSession.builder \
         .appName("HelloSpark") \
-        .master("spark://spark:7077") \
         .getOrCreate()
 
     print("Start HelloSpark")

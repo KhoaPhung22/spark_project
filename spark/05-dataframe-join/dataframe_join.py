@@ -9,7 +9,12 @@ if __name__ == '__main__':
     working_dir = os.getcwd()
     print(f"working_dir: {working_dir}")
 
-    spark_conf = conf.get_spark_conf()
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    print(f"base_dir: {base_dir}")
+
+    conf_path_file = base_dir + "/spark.conf"
+
+    spark_conf = conf.get_spark_conf(conf_path_file)
 
     spark = SparkSession.builder \
         .config(conf=spark_conf) \
@@ -17,8 +22,8 @@ if __name__ == '__main__':
 
     log = Log4j(spark)
 
-    flight_time_df1 = spark.read.json("/data/dataframe-join/d1/")
-    flight_time_df2 = spark.read.json("/data/dataframe-join/d2/")
+    flight_time_df1 = spark.read.json("hdfs://namenode:8020/user/spark/data/dataframe-join/d1/")
+    flight_time_df2 = spark.read.json("hdfs://namenode:8020/user/spark/data/dataframe-join/d2/")
 
     log.info("flight_time_df1 schema:")
     flight_time_df1.printSchema()

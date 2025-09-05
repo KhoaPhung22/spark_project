@@ -1,40 +1,61 @@
-## 1. Tạo thư mục và copy file vào trong spark docker
+## 1. Tạo thư mục và copy file lên hdfs
 
 Tại thư mục `spark`, chạy các lệnh sau:
 
 **Tạo thư mục:**
 
 ```shell
-docker exec -ti spark-spark-worker-1 mkdir -p /data/dataframe-join/d1
-docker exec -ti spark-spark-worker-1 mkdir -p /data/dataframe-join/d2
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -mkdir -p /user/spark/data/dataframe-join'
 ```
 
 **Kiểm tra:**
 
 ```shell
-docker exec -ti spark-spark-worker-1 ls -la /data/dataframe-join
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/'
 ```
 
 **Copy file từ host vào trong container:**
 
 ```shell
-for f in 05-dataframe-join/data/d1/*.json; do docker cp $f spark-spark-worker-1:/data/dataframe-join/d1/; done
+docker cp 05-dataframe-join/data/. hadoop-namenode-1:/tmp/dataframe-join
 ```
 
+**Đẩy file lên hdfs:**
+
 ```shell
-for f in 05-dataframe-join/data/d2/*.json; do docker cp $f spark-spark-worker-1:/data/dataframe-join/d2/; done
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -put /tmp/dataframe-join /user/spark/data/ && hdfs dfs -chown -R spark:spark /user/spark'
+```
+
+**Kiểm tra**
+
+```shell
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/dataframe-join/'
 ```
 
 ## 2. Chạy chương trình
 
 ```shell
+(cd 05-dataframe-join && rm -f util.zip && zip -r util.zip util/*) &&
 docker container stop dataframe-join || true &&
 docker container rm dataframe-join || true &&
 docker run -ti --name dataframe-join \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \
-unigap/spark:3.5 spark-submit /spark/05-dataframe-join/dataframe_join.py
+-v spark_lib:/opt/bitnami/spark/.ivy2 \
+-e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
+-e PYSPARK_DRIVER_PYTHON='python' \
+-e PYSPARK_PYTHON='./environment/bin/python' \
+unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+source activate base &&
+conda activate pyspark_conda_env &&
+conda pack -f -o pyspark_conda_env.tar.gz &&
+spark-submit \
+--conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
+--py-files /spark/05-dataframe-join/util.zip,/spark/05-dataframe-join/spark.conf \
+--deploy-mode client \
+--master yarn \
+/spark/05-dataframe-join/dataframe_join.py"
 ```
 
 ## 3. Yêu cầu

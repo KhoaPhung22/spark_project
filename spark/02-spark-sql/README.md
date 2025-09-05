@@ -1,35 +1,61 @@
-## 1. Tạo thư mục và copy file vào trong spark docker
+## 1. Tạo thư mục và copy file lên hdfs
 
 Tại thư mục `spark`, chạy các lệnh sau:
 
 **Tạo thư mục:**
 
 ```shell
-docker exec -ti spark-spark-worker-1 mkdir -p /data/spark-sql
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -mkdir -p /user/spark/data/spark-sql'
 ```
 
 **Kiểm tra:**
 
 ```shell
-docker exec -ti spark-spark-worker-1 ls -la /data/
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/'
 ```
 
-**Copy file từ host vào trong container:**
+**Copy file từ host vào trong namenode container:**
 
 ```shell
-docker cp 02-spark-sql/data/survey.csv spark-spark-worker-1:/data/spark-sql
+docker cp 02-spark-sql/data/survey.csv hadoop-namenode-1:/tmp/
+```
+
+**Đẩy file lên hdfs:**
+
+```shell
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -put /tmp/survey.csv /user/spark/data/spark-sql/ && hdfs dfs -chown -R spark:spark /user/spark'
+```
+
+**Kiểm tra:**
+
+```shell
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/spark-sql/'
 ```
 
 ## 2. Chạy chương trình
 
 ```shell
+(cd 02-spark-sql && rm -f util.zip && zip -r util.zip util/*) &&
 docker container stop spark-sql || true &&
 docker container rm spark-sql || true &&
 docker run -ti --name spark-sql \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \
-unigap/spark:3.5 spark-submit /spark/02-spark-sql/spark_sql.py
+-v spark_lib:/opt/bitnami/spark/.ivy2 \
+-e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
+-e PYSPARK_DRIVER_PYTHON='python' \
+-e PYSPARK_PYTHON='./environment/bin/python' \
+unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+source activate base &&
+conda activate pyspark_conda_env &&
+conda pack -f -o pyspark_conda_env.tar.gz &&
+spark-submit \
+--conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
+--py-files /spark/02-spark-sql/util.zip,/spark/02-spark-sql/spark.conf \
+--deploy-mode client \
+--master yarn \
+/spark/02-spark-sql/spark_sql.py"
 ```
 
 ## 3. Yêu cầu
