@@ -1,3 +1,5 @@
+import os
+
 from pyspark.sql import SparkSession
 from pyspark.streaming import StreamingContext
 
@@ -5,7 +7,12 @@ import util.config as conf
 from util.logger import Log4j
 
 if __name__ == "__main__":
-    conf = conf.Config()
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    print(f"base_dir: {base_dir}")
+
+    conf_path_file = base_dir + "/spark.conf"
+
+    conf = conf.Config(conf_path_file)
     spark_conf = conf.spark_conf
     nc_conf = conf.nc_conf
 

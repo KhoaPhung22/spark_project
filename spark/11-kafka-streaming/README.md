@@ -13,18 +13,30 @@ Trong đó thông tin về `HOST`, `PORT` sẽ được gửi sau.
 ## 2. Chạy chương trình
 
 ```shell
+(cd 11-kafka-streaming && rm -f util.zip && zip -r util.zip util/*) &&
 docker container stop kafka-streaming || true &&
 docker container rm kafka-streaming || true &&
 docker run -ti --name kafka-streaming \
 --network=streaming-network \
--p 4040:4040 \
 -v ./:/spark \
+-v spark_data:/data \
 -v spark_lib:/opt/bitnami/spark/.ivy2 \
+-e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
+-e PYSPARK_DRIVER_PYTHON='python' \
+-e PYSPARK_PYTHON='./environment/bin/python' \
 -e KAFKA_BOOTSTRAP_SERVERS='HOST1:PORT1,HOST2:PORT2,HOST3:PORT3' \
 -e KAFKA_SASL_JAAS_CONFIG='org.apache.kafka.common.security.plain.PlainLoginModule required username="username" password="password";' \
-unigap/spark:3.5 spark-submit \
+unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+source ~/miniconda3/bin/activate &&
+conda activate pyspark_conda_env &&
+conda pack -f -o pyspark_conda_env.tar.gz &&
+spark-submit \
 --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 \
-/spark/11-kafka-streaming/kafka_streaming.py
+--conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
+--py-files /spark/11-kafka-streaming/util.zip,/spark/11-kafka-streaming/spark.conf \
+--deploy-mode client \
+--master yarn \
+/spark/11-kafka-streaming/kafka_streaming.py"
 ```
 
 Trong đó các thông tin về `HOST`, `PORT` và `USERNAME`, `PASSWORD` sẽ được gửi sau.

@@ -17,12 +17,14 @@ class NetcatConf:
 
 
 class Config:
-    def __init__(self):
+    def __init__(self, conf_path_file):
         util_dir = os.path.dirname(os.path.abspath(__file__))
         print(f"util_dir: {util_dir}")
 
+        print(f"conf_path_file: {conf_path_file}")
+
         conf = configparser.ConfigParser()
-        conf.read(util_dir + "/../spark.conf")
+        conf.read(conf_path_file)
 
         self.conf = conf
         self.spark_conf = self._get_spark_conf()

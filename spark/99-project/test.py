@@ -7,7 +7,6 @@ from browser.browser import parse_browser_udf
 if __name__ == "__main__":
     spark = SparkSession.builder \
         .appName("TestExternalPythonLib") \
-        .master("spark://spark:7077") \
         .getOrCreate()
 
     print("Start TestExternalPythonLib")

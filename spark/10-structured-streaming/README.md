@@ -12,14 +12,27 @@ alpine:3.14 \
 ## 2. Chạy chương trình
 
 ```shell
+(cd 10-structured-streaming && rm -f util.zip && zip -r util.zip util/*) &&
 docker container stop structured-streaming || true &&
 docker container rm structured-streaming || true &&
 docker run -ti --name structured-streaming \
 --network=streaming-network \
--p 4040:4040 \
 -v ./:/spark \
-unigap/spark:3.5 spark-submit \
-/spark/10-structured-streaming/structured_streaming.py
+-v spark_data:/data \
+-v spark_lib:/opt/bitnami/spark/.ivy2 \
+-e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
+-e PYSPARK_DRIVER_PYTHON='python' \
+-e PYSPARK_PYTHON='./environment/bin/python' \
+unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+source ~/miniconda3/bin/activate &&
+conda activate pyspark_conda_env &&
+conda pack -f -o pyspark_conda_env.tar.gz &&
+spark-submit \
+--conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
+--py-files /spark/10-structured-streaming/util.zip,/spark/10-structured-streaming/spark.conf \
+--deploy-mode client \
+--master yarn \
+/spark/10-structured-streaming/structured_streaming.py"
 ```
 
 ## 3. Yêu cầu

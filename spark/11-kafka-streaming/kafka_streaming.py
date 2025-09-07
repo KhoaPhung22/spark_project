@@ -1,13 +1,21 @@
+import os
+
 import pyspark.sql.functions as f
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col
 from pyspark.sql.types import StringType, StructType, StructField, LongType, ArrayType, MapType
 
-from util.config import Config
+import util.config as conf
 from util.logger import Log4j
 
 if __name__ == '__main__':
-    conf = Config()
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    print(f"base_dir: {base_dir}")
+
+    conf_path_file = base_dir + "/spark.conf"
+
+    conf = conf.Config(conf_path_file)
+
     spark_conf = conf.spark_conf
     kaka_conf = conf.kafka_conf
 
