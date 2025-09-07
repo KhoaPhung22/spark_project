@@ -10,7 +10,12 @@ if __name__ == '__main__':
     working_dir = os.getcwd()
     print(f"working_dir: {working_dir}")
 
-    spark_conf = conf.get_spark_conf()
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    print(f"base_dir: {base_dir}")
+
+    conf_path_file = base_dir + "/spark.conf"
+
+    spark_conf = conf.get_spark_conf(conf_path_file)
 
     spark = SparkSession.builder \
         .config(conf=spark_conf) \
@@ -18,7 +23,7 @@ if __name__ == '__main__':
 
     log = Log4j(spark)
 
-    flight_time_df = spark.read.parquet("/data/source-and-sink/flight-time.parquet")
+    flight_time_df = spark.read.parquet("hdfs://namenode:8020/user/spark/data/source-and-sink/flight-time.parquet")
 
     flight_time_df.printSchema()
 
@@ -34,14 +39,14 @@ if __name__ == '__main__':
     partitioned_df.write \
         .format("avro") \
         .mode("overwrite") \
-        .option("path", "/data/sink/avro/") \
+        .option("path", "hdfs://namenode:8020/user/spark/data/sink/avro/") \
         .save()
 
     flight_time_df.write \
         .format("json") \
         .mode("overwrite") \
         .partitionBy("OP_CARRIER", "ORIGIN") \
-        .option("path", "/data/sink/json/") \
+        .option("path", "hdfs://namenode:8020/user/spark/data/sink/json/") \
         .option("maxRecordsPerFile", 10000) \
         .save()
 

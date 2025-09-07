@@ -47,7 +47,7 @@ docker run -ti --name dataframe-join \
 -e PYSPARK_DRIVER_PYTHON='python' \
 -e PYSPARK_PYTHON='./environment/bin/python' \
 unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
-source activate base &&
+source ~/miniconda3/bin/activate &&
 conda activate pyspark_conda_env &&
 conda pack -f -o pyspark_conda_env.tar.gz &&
 spark-submit \

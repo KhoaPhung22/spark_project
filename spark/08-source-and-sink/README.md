@@ -1,28 +1,41 @@
-## 1. Tạo thư mục và copy file vào trong spark docker
+## 1. Tạo thư mục và copy file lên hdfs
 
 Tại thư mục `spark`, chạy các lệnh sau:
 
 **Tạo thư mục:**
 
 ```shell
-docker exec -ti spark-spark-worker-1 mkdir -p /data/source-and-sink
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -mkdir -p /user/spark/data/source-and-sink'
 ```
 
 **Kiểm tra:**
 
 ```shell
-docker exec -ti spark-spark-worker-1 ls -la /data/source-and-sink
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/'
 ```
 
 **Copy file từ host vào trong container:**
 
 ```shell
-docker cp 08-source-and-sink/data/flight-time.parquet spark-spark-worker-1:/data/source-and-sink/
+docker cp 08-source-and-sink/data/flight-time.parquet hadoop-namenode-1:/tmp/
+```
+
+**Đẩy file lên hdfs:**
+
+```shell
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -put /tmp/flight-time.parquet /user/spark/data/source-and-sink/ && hdfs dfs -chown -R spark:spark /user/spark'
+```
+
+**Kiểm tra**
+
+```shell
+docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/source-and-sink/'
 ```
 
 ## 2. Chạy chương trình
 
 ```shell
+(cd 08-source-and-sink && rm -f util.zip && zip -r util.zip util/*) &&
 docker container stop source-and-sink || true &&
 docker container rm source-and-sink || true &&
 docker run -ti --name source-and-sink \
@@ -30,9 +43,20 @@ docker run -ti --name source-and-sink \
 -v ./:/spark \
 -v spark_data:/data \
 -v spark_lib:/opt/bitnami/spark/.ivy2 \
-unigap/spark:3.5 spark-submit \
+-e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
+-e PYSPARK_DRIVER_PYTHON='python' \
+-e PYSPARK_PYTHON='./environment/bin/python' \
+unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+source ~/miniconda3/bin/activate &&
+conda activate pyspark_conda_env &&
+conda pack -f -o pyspark_conda_env.tar.gz &&
+spark-submit \
 --packages org.apache.spark:spark-avro_2.12:3.5.1 \
-/spark/08-source-and-sink/source_and_sink.py
+--conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
+--py-files /spark/08-source-and-sink/util.zip,/spark/08-source-and-sink/spark.conf \
+--deploy-mode client \
+--master yarn \
+/spark/08-source-and-sink/source_and_sink.py"
 ```
 
 ## 3. Yêu cầu
