@@ -35,7 +35,6 @@ docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/source-
 ## 2. Chạy chương trình
 
 ```shell
-(cd 08-source-and-sink && rm -f util.zip && zip -r util.zip util/*) &&
 docker container stop source-and-sink || true &&
 docker container rm source-and-sink || true &&
 docker run -ti --name source-and-sink \
@@ -46,14 +45,15 @@ docker run -ti --name source-and-sink \
 -e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
 -e PYSPARK_DRIVER_PYTHON='python' \
 -e PYSPARK_PYTHON='./environment/bin/python' \
-unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+unigap/spark:3.5 bash -c "(cd /spark/08-source-and-sink && zip -r /tmp/util.zip util/*) &&
+conda env create --file /spark/environment.yml &&
 source ~/miniconda3/bin/activate &&
 conda activate pyspark_conda_env &&
 conda pack -f -o pyspark_conda_env.tar.gz &&
 spark-submit \
 --packages org.apache.spark:spark-avro_2.12:3.5.1 \
 --conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
---py-files /spark/08-source-and-sink/util.zip,/spark/08-source-and-sink/spark.conf \
+--py-files /tmp/util.zip,/spark/08-source-and-sink/spark.conf \
 --deploy-mode client \
 --master yarn \
 /spark/08-source-and-sink/source_and_sink.py"

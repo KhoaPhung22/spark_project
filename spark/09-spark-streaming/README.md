@@ -12,7 +12,6 @@ alpine:3.14 \
 ## 2. Chạy chương trình
 
 ```shell
-(cd 09-spark-streaming && rm -f util.zip && zip -r util.zip util/*) &&
 docker container stop spark-streaming || true &&
 docker container rm spark-streaming || true &&
 docker run -ti --name spark-streaming \
@@ -23,13 +22,14 @@ docker run -ti --name spark-streaming \
 -e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
 -e PYSPARK_DRIVER_PYTHON='python' \
 -e PYSPARK_PYTHON='./environment/bin/python' \
-unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+unigap/spark:3.5 bash -c "(cd /spark/09-spark-streaming && zip -r /tmp/util.zip util/*) &&
+conda env create --file /spark/environment.yml &&
 source ~/miniconda3/bin/activate &&
 conda activate pyspark_conda_env &&
 conda pack -f -o pyspark_conda_env.tar.gz &&
 spark-submit \
 --conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
---py-files /spark/09-spark-streaming/util.zip,/spark/09-spark-streaming/spark.conf \
+--py-files /tmp/util.zip,/spark/09-spark-streaming/spark.conf \
 --deploy-mode client \
 --master yarn \
 /spark/09-spark-streaming/spark_streaming.py"

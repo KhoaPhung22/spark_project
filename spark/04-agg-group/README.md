@@ -35,7 +35,6 @@ docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/agg-gro
 ## 2. Chạy chương trình
 
 ```shell
-(cd 04-agg-group && rm -f util.zip && zip -r util.zip util/*) &&
 docker container stop agg-group || true &&
 docker container rm agg-group || true &&
 docker run -ti --name agg-group \
@@ -46,13 +45,14 @@ docker run -ti --name agg-group \
 -e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
 -e PYSPARK_DRIVER_PYTHON='python' \
 -e PYSPARK_PYTHON='./environment/bin/python' \
-unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+unigap/spark:3.5 bash -c "(cd /spark/04-agg-group && zip -r /tmp/util.zip util/*) &&
+conda env create --file /spark/environment.yml &&
 source ~/miniconda3/bin/activate &&
 conda activate pyspark_conda_env &&
 conda pack -f -o pyspark_conda_env.tar.gz &&
 spark-submit \
 --conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
---py-files /spark/04-agg-group/util.zip,/spark/04-agg-group/spark.conf \
+--py-files /tmp/util.zip,/spark/04-agg-group/spark.conf \
 --deploy-mode client \
 --master yarn \
 /spark/04-agg-group/agg_group.py"

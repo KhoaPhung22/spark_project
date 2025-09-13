@@ -35,7 +35,6 @@ docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/window-
 ## 2. Chạy chương trình
 
 ```shell
-(cd 06-window-function && rm -f util.zip && zip -r util.zip util/*) &&
 docker container stop window-function || true &&
 docker container rm window-function || true &&
 docker run -ti --name window-function \
@@ -46,13 +45,14 @@ docker run -ti --name window-function \
 -e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
 -e PYSPARK_DRIVER_PYTHON='python' \
 -e PYSPARK_PYTHON='./environment/bin/python' \
-unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+unigap/spark:3.5 bash -c "(cd /spark/06-window-function && zip -r /tmp/util.zip util/*) &&
+conda env create --file /spark/environment.yml &&
 source ~/miniconda3/bin/activate &&
 conda activate pyspark_conda_env &&
 conda pack -f -o pyspark_conda_env.tar.gz &&
 spark-submit \
 --conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
---py-files /spark/06-window-function/util.zip,/spark/06-window-function/spark.conf \
+--py-files /tmp/util.zip,/spark/06-window-function/spark.conf \
 --deploy-mode client \
 --master yarn \
 /spark/06-window-function/window_function.py"

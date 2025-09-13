@@ -59,7 +59,6 @@ Thiết kế db và viết chương trình đưa ra các báo cáo như sau:
 **Cách chạy chương trình sử dụng thư viện ngoài thông qua conda**
 
 ```
-(cd 99-project && zip -r browser.zip browser/*) &&
 docker container stop test-spark || true &&
 docker container rm test-spark || true &&
 docker run -ti --name test-spark \
@@ -70,14 +69,15 @@ docker run -ti --name test-spark \
 -e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
 -e PYSPARK_DRIVER_PYTHON='python' \
 -e PYSPARK_PYTHON='./environment/bin/python' \
-unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+unigap/spark:3.5 bash -c "(cd /spark/99-project && zip -r /tmp/browser.zip browser/*) &&
+conda env create --file /spark/environment.yml &&
 source ~/miniconda3/bin/activate &&
 conda activate pyspark_conda_env &&
 conda pack -f -o pyspark_conda_env.tar.gz &&
 spark-submit \
 --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1,org.postgresql:postgresql:42.7.3 \
 --conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
---py-files /spark/99-project/browser.zip \
+--py-files /tmp/browser.zip \
 --deploy-mode client \
 --master yarn \
 /spark/99-project/test.py"

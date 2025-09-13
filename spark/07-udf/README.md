@@ -35,8 +35,6 @@ docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/udf/'
 ## 2. Chạy chương trình
 
 ```shell
-(cd 07-udf && rm -f util.zip && zip -r util.zip util/*) &&
-(cd 07-udf && rm -f gender_util.zip && zip -r gender_util.zip gender_util/*) &&
 docker container stop udf || true &&
 docker container rm udf || true &&
 docker run -ti --name udf \
@@ -47,13 +45,15 @@ docker run -ti --name udf \
 -e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
 -e PYSPARK_DRIVER_PYTHON='python' \
 -e PYSPARK_PYTHON='./environment/bin/python' \
-unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+unigap/spark:3.5 bash -c "(cd /spark/07-udf && zip -r /tmp/util.zip util/*) &&
+(cd /spark/07-udf && zip -r /tmp/gender_util.zip gender_util/*) &&
+conda env create --file /spark/environment.yml &&
 source ~/miniconda3/bin/activate &&
 conda activate pyspark_conda_env &&
 conda pack -f -o pyspark_conda_env.tar.gz &&
 spark-submit \
 --conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
---py-files /spark/07-udf/util.zip,/spark/07-udf/gender_util.zip,/spark/07-udf/spark.conf \
+--py-files /tmp/util.zip,/tmp/gender_util.zip,/spark/07-udf/spark.conf \
 --deploy-mode client \
 --master yarn \
 /spark/07-udf/udf.py"

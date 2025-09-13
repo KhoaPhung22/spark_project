@@ -35,7 +35,6 @@ docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/spark-s
 ## 2. Chạy chương trình
 
 ```shell
-(cd 02-spark-sql && rm -f util.zip && zip -r util.zip util/*) &&
 docker container stop spark-sql || true &&
 docker container rm spark-sql || true &&
 docker run -ti --name spark-sql \
@@ -46,13 +45,14 @@ docker run -ti --name spark-sql \
 -e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
 -e PYSPARK_DRIVER_PYTHON='python' \
 -e PYSPARK_PYTHON='./environment/bin/python' \
-unigap/spark:3.5 bash -c "conda env create --file /spark/environment.yml &&
+unigap/spark:3.5 bash -c "(cd /spark/02-spark-sql/ && zip -r /tmp/util.zip util/*) &&
+conda env create --file /spark/environment.yml &&
 source ~/miniconda3/bin/activate &&
 conda activate pyspark_conda_env &&
 conda pack -f -o pyspark_conda_env.tar.gz &&
 spark-submit \
 --conf spark.yarn.dist.archives=pyspark_conda_env.tar.gz#environment \
---py-files /spark/02-spark-sql/util.zip,/spark/02-spark-sql/spark.conf \
+--py-files /tmp/util.zip,/spark/02-spark-sql/spark.conf \
 --deploy-mode client \
 --master yarn \
 /spark/02-spark-sql/spark_sql.py"
