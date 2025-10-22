@@ -19,7 +19,7 @@ docker run -ti --name kafka-streaming \
 --network=streaming-network \
 -p 4040:4040 \
 -v ./:/spark \
--v spark_lib:/opt/bitnami/spark/.ivy2 \
+-v spark_lib:/nonexistent/.ivy2 \
 -e KAFKA_BOOTSTRAP_SERVERS='HOST1:PORT1,HOST2:PORT2,HOST3:PORT3' \
 -e KAFKA_SASL_JAAS_CONFIG='org.apache.kafka.common.security.plain.PlainLoginModule required username="username" password="password";' \
 unigap/spark:3.5 spark-submit \

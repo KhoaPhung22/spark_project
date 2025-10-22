@@ -29,7 +29,7 @@ docker run -ti --name source-and-sink \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \
--v spark_lib:/opt/bitnami/spark/.ivy2 \
+-v spark_lib:/nonexistent/.ivy2 \
 unigap/spark:3.5 spark-submit \
 --packages org.apache.spark:spark-avro_2.12:3.5.1 \
 /spark/08-source-and-sink/source_and_sink.py

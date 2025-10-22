@@ -1,7 +1,8 @@
-FROM docker.io/bitnami/spark:3.5
+FROM apache/spark:3.5.7-java17-python3
 USER root
-RUN mkdir -p /data && chown -R 1001:root /data
-RUN mkdir -p /opt/bitnami/spark/.ivy2 && chown -R 1001:root /opt/bitnami/spark/.ivy2
-USER 1001
+RUN mkdir -p /data && chown -R spark:root /data
+RUN mkdir -p /nonexistent/.ivy2 && chown -R spark:root /nonexistent/.ivy2
+USER spark
+ENV PATH="/opt/spark/bin:/opt/spark/sbin:$PATH"
 VOLUME /data
-VOLUME /opt/bitnami/spark/.ivy2
+VOLUME /nonexistent/.ivy2
