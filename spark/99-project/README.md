@@ -66,7 +66,7 @@ docker run -ti --name test-spark \
 --network=streaming-network \
 -p 4040:4040 \
 -v ./:/spark \
--v spark_lib:/nonexistent/.ivy2 \
+-v spark_lib:/home/spark/.ivy2 \
 -v spark_data:/data \
 -e PYSPARK_DRIVER_PYTHON='python' \
 -e PYSPARK_PYTHON='./environment/bin/python' \
