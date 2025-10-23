@@ -64,7 +64,7 @@ docker container rm test-spark || true &&
 docker run -ti --name test-spark \
 --network=streaming-network \
 -v ./:/spark \
--v spark_lib:/nonexistent/.ivy2 \
+-v spark_lib:/home/spark/.ivy2 \
 -v spark_data:/data \
 -e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
 -e PYSPARK_DRIVER_PYTHON='python' \
