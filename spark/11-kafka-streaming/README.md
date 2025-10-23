@@ -18,6 +18,7 @@ docker container rm kafka-streaming || true &&
 docker run -ti --name kafka-streaming \
 --network=streaming-network \
 -v ./:/spark \
+-v spark_lib:/nonexistent/.ivy2 \
 -v spark_data:/data \
 -v spark_lib:/opt/bitnami/spark/.ivy2 \
 -e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
