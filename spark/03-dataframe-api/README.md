@@ -41,7 +41,7 @@ docker run -ti --name dataframe-api \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \
--v spark_lib:/opt/bitnami/spark/.ivy2 \
+-v spark_lib:/home/spark/.ivy2 \
 -e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
 -e PYSPARK_DRIVER_PYTHON='python' \
 -e PYSPARK_PYTHON='./environment/bin/python' \
