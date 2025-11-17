@@ -30,7 +30,7 @@ docker network create streaming-network --driver bridge
 Run the docker containers using docker-compose
 
 ```
-docker-compose up -d
+docker compose up -d
 ```
 
 The output should look like:
