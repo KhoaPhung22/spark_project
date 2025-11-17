@@ -95,5 +95,5 @@ accessed at [http://localhost:8088/](http://localhost:8088/)
 The cluster can be shut down via:
 
 ```shell
-docker-compose down
+docker compose down
 ```
