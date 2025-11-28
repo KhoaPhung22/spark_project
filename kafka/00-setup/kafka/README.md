@@ -47,6 +47,11 @@ kafka-console-consumer --consumer.config /etc/kafka/consumer.properties --bootst
 
 [akqh](http://localhost:8180)
 
+```
+username: admin
+password: Unigap@2024
+```
+
 ## References
 
 [Quick Start for Confluent Platform](https://docs.confluent.io/platform/current/platform-quickstart.html#quick-start-for-cp)
