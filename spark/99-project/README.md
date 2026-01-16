@@ -85,6 +85,6 @@ spark-submit \
 
 ## Link tham khảo
 
-[Python Package Management](https://spark.apache.org/docs/latest/api/python/user_guide/python_packaging.html)
+[Python Package Management](https://spark.apache.org/docs/latest/api/python/tutorial/python_packaging.html)
 
 [JDBC To Other Databases](https://spark.apache.org/docs/latest/sql-data-sources-jdbc.html)
