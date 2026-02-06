@@ -37,7 +37,7 @@ docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/udf/'
 ```shell
 docker container stop udf || true &&
 docker container rm udf || true &&
-docker run -ti --name udf \
+docker run --rm -ti --name udf \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \

@@ -3,7 +3,7 @@ Tại thư mục `spark`, chạy lệnh sau:
 ```shell
 docker container stop hello-spark || true && 
 docker container rm hello-spark || true && 
-docker run -ti --name hello-spark \
+docker run --rm -ti --name hello-spark \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \

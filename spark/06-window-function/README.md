@@ -37,7 +37,7 @@ docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/window-
 ```shell
 docker container stop window-function || true &&
 docker container rm window-function || true &&
-docker run -ti --name window-function \
+docker run --rm -ti --name window-function \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \

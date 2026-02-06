@@ -37,7 +37,7 @@ docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/source-
 ```shell
 docker container stop source-and-sink || true &&
 docker container rm source-and-sink || true &&
-docker run -ti --name source-and-sink \
+docker run --rm -ti --name source-and-sink \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \

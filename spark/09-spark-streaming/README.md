@@ -14,7 +14,7 @@ alpine:3.14 \
 ```shell
 docker container stop spark-streaming || true &&
 docker container rm spark-streaming || true &&
-docker run -ti --name spark-streaming \
+docker run --rm -ti --name spark-streaming \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \

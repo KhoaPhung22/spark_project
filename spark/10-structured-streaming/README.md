@@ -14,7 +14,7 @@ alpine:3.14 \
 ```shell
 docker container stop structured-streaming || true &&
 docker container rm structured-streaming || true &&
-docker run -ti --name structured-streaming \
+docker run --rm -ti --name structured-streaming \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \

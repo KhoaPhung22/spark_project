@@ -61,7 +61,7 @@ Thiết kế db và viết chương trình đưa ra các báo cáo như sau:
 ```
 docker container stop test-spark || true &&
 docker container rm test-spark || true &&
-docker run -ti --name test-spark \
+docker run --rm -ti --name test-spark \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_lib:/home/spark/.ivy2 \

@@ -37,7 +37,7 @@ docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/datafra
 ```shell
 docker container stop dataframe-join || true &&
 docker container rm dataframe-join || true &&
-docker run -ti --name dataframe-join \
+docker run --rm -ti --name dataframe-join \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \

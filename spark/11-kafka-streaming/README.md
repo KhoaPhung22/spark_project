@@ -15,7 +15,7 @@ Trong đó thông tin về `HOST`, `PORT` sẽ được gửi sau.
 ```shell
 docker container stop kafka-streaming || true &&
 docker container rm kafka-streaming || true &&
-docker run -ti --name kafka-streaming \
+docker run --rm -ti --name kafka-streaming \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_lib:/home/spark/.ivy2 \

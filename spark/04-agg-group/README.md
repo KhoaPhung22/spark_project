@@ -37,7 +37,7 @@ docker exec -ti hadoop-namenode-1 bash -c 'hdfs dfs -ls /user/spark/data/agg-gro
 ```shell
 docker container stop agg-group || true &&
 docker container rm agg-group || true &&
-docker run -ti --name agg-group \
+docker run --rm -ti --name agg-group \
 --network=streaming-network \
 -v ./:/spark \
 -v spark_data:/data \
