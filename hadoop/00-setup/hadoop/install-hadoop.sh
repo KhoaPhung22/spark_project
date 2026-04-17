@@ -1,21 +1,21 @@
 #!/bin/bash
 
-FILE_URL=https://downloads.apache.org/hadoop/common/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION.tar.gz
+FILE_URL=https://dlcdn.apache.org/hadoop/common/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION.tar.gz
 FILE_NAME=hadoop-$HADOOP_VERSION
 
 architecture=$(uname -m)
 
 if [[ "$architecture" == "x86_64" ]]; then
   echo "Architecture: x86_64"
-  FILE_URL=https://downloads.apache.org/hadoop/common/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION.tar.gz
+  FILE_URL=https://dlcdn.apache.org/hadoop/common/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION.tar.gz
   FILE_NAME=hadoop-$HADOOP_VERSION
 elif [[ "$architecture" == "aarch64" ]]; then
   echo "Architecture: aarch64"
-  FILE_URL=https://downloads.apache.org/hadoop/common/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION-aarch64.tar.gz
+  FILE_URL=https://dlcdn.apache.org/hadoop/common/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION-aarch64.tar.gz
   FILE_NAME=hadoop-$HADOOP_VERSION-aarch64
 else
   echo "Architecture: Unknown ($architecture)"
-  FILE_URL=https://downloads.apache.org/hadoop/common/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION.tar.gz
+  FILE_URL=https://dlcdn.apache.org/hadoop/common/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION.tar.gz
   FILE_NAME=hadoop-$HADOOP_VERSION
 fi
 
