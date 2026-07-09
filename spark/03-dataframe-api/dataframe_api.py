@@ -31,14 +31,41 @@ if __name__ == '__main__':
 
     log.info("survey_df schema: ")
     survey_df.printSchema()
-
+#Male <40 years old
     count_df = survey_df \
-        .filter(col("Age") < 40) \
+        .filter((col("Age") < 40) & (f.lower(f.trim(col("Gender"))).isin('male', 'man', 'm'))) \
         .groupBy("Country") \
         .agg(f.count("*").alias("count")) \
-        .orderBy(col("count").desc(), col("Country"))
+        .orderBy(col("count").asc(), col("Country"))
 
     log.info("count_df: ")
     count_df.show()
+#Male and female count by country
+    count_gender_df= survey_df \
+        .select(col("Country"),
+                f.when(f.lower(f.trim(col("Gender"))).isin('male', 'man', 'm'), 1).otherwise(0).alias('num_male'),
+                f.when(f.lower(f.trim(col("Gender"))).isin('female', 'woman', 'w'), 1).otherwise(0).alias('num_female')) \
+        .groupBy("Country") \
+        .agg(f.sum("num_male").alias("num_male"), f.sum("num_female").alias("num_female")) \
+        .orderBy("Country")
+    log.info("count_gender_df: ")
+    count_gender_df.show()#Male <40 years old
+    count_df = survey_df \
+        .filter((col("Age") < 40) & (f.lower(f.trim(col("Gender"))).isin('male', 'man', 'm'))) \
+        .groupBy("Country") \
+        .agg(f.count("*").alias("count")) \
+        .orderBy(col("count").asc(), col("Country"))
 
+    log.info("count_df: ")
+    count_df.show()
+#Male and female count by country
+    count_gender_df= survey_df \
+        .select(col("Country"),
+                f.when(f.lower(f.trim(col("Gender"))).isin('male', 'man', 'm'), 1).otherwise(0).alias('num_male'),
+                f.when(f.lower(f.trim(col("Gender"))).isin('female', 'woman', 'w'), 1).otherwise(0).alias('num_female')) \
+        .groupBy("Country") \
+        .agg(f.sum("num_male").alias("num_male"), f.sum("num_female").alias("num_female")) \
+        .orderBy("Country")
+    log.info("count_gender_df: ")
+    count_gender_df.show()
     spark.stop()

@@ -31,15 +31,19 @@ if __name__ == "__main__":
     # Create a DStream that will connect to hostname:port, like localhost:9999
     lines = ssc.socketTextStream(nc_conf.host, nc_conf.port)
 
-    # Split each line into words
-    words = lines.flatMap(lambda line: line.split(" "))
+    # Split each line into words and drop empty values
+    words = lines.flatMap(lambda line: line.split())
 
     # Count each word in each batch
     pairs = words.map(lambda word: (word, 1))
     wordCounts = pairs.reduceByKey(lambda x, y: x + y)
 
-    # Print the first ten elements of each RDD generated in this DStream to the console
-    wordCounts.pprint()
+    # Requirement 1: word count is even
+    even_count = wordCounts.filter(lambda kv: kv[1] % 2 == 0)
+    even_count.print()
 
+    # Requirement 2: word length > 1 and count is odd
+    odd_long_count = wordCounts.filter(lambda kv: len(kv[0]) > 1 and kv[1] % 2 == 1)
+    odd_long_count.print()
     ssc.start()  # Start the computation
     ssc.awaitTermination()  # Wait for the computation to terminate

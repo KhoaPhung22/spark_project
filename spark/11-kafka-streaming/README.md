@@ -13,6 +13,7 @@ Trong đó thông tin về `HOST`, `PORT` sẽ được gửi sau.
 ## 2. Chạy chương trình
 
 ```shell
+
 docker container stop kafka-streaming || true &&
 docker container rm kafka-streaming || true &&
 docker run --rm -ti --name kafka-streaming \
@@ -23,8 +24,8 @@ docker run --rm -ti --name kafka-streaming \
 -e HADOOP_CONF_DIR=/spark/hadoop-conf/ \
 -e PYSPARK_DRIVER_PYTHON='python' \
 -e PYSPARK_PYTHON='./environment/bin/python' \
--e KAFKA_BOOTSTRAP_SERVERS='HOST1:PORT1,HOST2:PORT2,HOST3:PORT3' \
--e KAFKA_SASL_JAAS_CONFIG='org.apache.kafka.common.security.plain.PlainLoginModule required username="username" password="password";' \
+-e KAFKA_BOOTSTRAP_SERVERS='46.202.167.130:9094' \
+-e KAFKA_SASL_JAAS_CONFIG='org.apache.kafka.common.security.plain.PlainLoginModule required username="kafka" password="UnigapKafka@2024";' \
 unigap/spark:3.5 bash -c "(cd /spark/11-kafka-streaming && zip -r /tmp/util.zip util/*) &&
 conda env create --file /spark/environment.yml &&
 source ~/miniconda3/bin/activate &&
@@ -37,6 +38,7 @@ spark-submit \
 --deploy-mode client \
 --master yarn \
 /spark/11-kafka-streaming/kafka_streaming.py"
+
 ```
 
 Trong đó các thông tin về `HOST`, `PORT` và `USERNAME`, `PASSWORD` sẽ được gửi sau.

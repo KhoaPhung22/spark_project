@@ -1,7 +1,7 @@
 import os
 
 from pyspark.sql import SparkSession
-
+from pyspark.sql.functions import col, count, to_date, year 
 import util.config as conf
 from util.logger import Log4j
 
@@ -37,5 +37,43 @@ if __name__ == '__main__':
     join_df.printSchema()
 
     join_df.show()
+    cancelled_flighted_to_AtlantaGA_2000_df = join_df.filter(
+        (col("DEST_CITY_NAME") == "Atlanta, GA")
+        & (col("CANCELLED") == 1)
+        & (year(to_date(col("FL_DATE"), "M/d/yyyy")) == 2000)
+    ).select(
+        "id",
+        "DEST",
+        "DEST_CITY_NAME",
+        "FL_DATE",
+        "ORIGIN",
+        "ORIGIN_CITY_NAME",
+        "CANCELLED"
+    )
+    log.info("cancelled_flighted_to_AtlantaGA_2000_df schema:")
+    cancelled_flighted_to_AtlantaGA_2000_df.show()
+
+    # cancelled_flights_by_dest_year_df = join_df.filter(
+    #     col("CANCELLED") == 1
+    # ).groupBy(
+    #     col("DEST"),
+    #     year(to_date(col("FL_DATE"), "M/d/yyyy")).alias("FL_YEAR")
+    # ).agg(
+    #     count("*").alias("NUM_CANCELLED_FLIGHT")
+    # ).orderBy(
+    #     col("DEST"),
+    #     col("FL_YEAR")
+    # )
+
+    # log.info("cancelled_flights_by_dest_year_df schema:")
+    # cancelled_flights_by_dest_year_df.show()
+    cancelled_flights_by_dest_year_df = join_df.filter(
+        col("CANCELLED") == 1
+    ).groupBy("DEST",year(to_date(col("FL_DATE"), "M/d/yyyy")).alias("FL_YEAR")) \
+    .agg(count("*").alias("NUM_CANCELLED_FLIGHT")) \
+    .orderBy(col("DEST"), col("FL_YEAR"))
+    
+    log.info("cancelled_flights_by_dest_year_df schema:")
+    cancelled_flights_by_dest_year_df.show()
 
     spark.stop()

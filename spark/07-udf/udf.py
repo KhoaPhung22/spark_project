@@ -2,11 +2,16 @@ import os
 
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import expr
-from pyspark.sql.types import StringType
+from pyspark.sql.types import StringType, BooleanType
 
 import gender_util.gender_util as gender_util
 import util.config as conf
 from util.logger import Log4j
+
+def is_large_company(emp_range):
+    if not emp_range:
+        return False
+    return emp_range in ["500-1000","More than 1000"]
 
 if __name__ == '__main__':
     working_dir = os.getcwd()
@@ -48,9 +53,15 @@ if __name__ == '__main__':
     for r in spark.catalog.listFunctions():
         if "parse_gender" in r.name:
             log.info(r)
-
+        
+    spark.udf.register("is_large_company_udf", is_large_company, BooleanType())
     survey_df.withColumn("Gender", expr("parse_gender_udf(Gender)")) \
         .select("Age", "Gender", "Country", "state", "no_employees") \
         .show()
+
+    survey_df.withColumn("Gender", expr("parse_gender_udf(Gender)")) \
+        .filter(expr("is_large_company_udf(no_employees)")) \
+        .select("Age", "Gender", "Country", "state", "no_employees") \
+        .show(truncate=False)
 
     spark.stop()

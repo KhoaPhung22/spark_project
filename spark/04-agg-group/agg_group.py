@@ -49,12 +49,29 @@ if __name__ == '__main__':
     log.info("agg_df:")
     agg_df.show()
 
+    invoice_df = invoice_df.withColumn(
+        "Year",
+        f.year(f.to_timestamp(col("InvoiceDate"), "dd-MM-yyyy H.mm")))
+
     group_df = invoice_df \
-        .groupBy("Country") \
-        .agg(num_invoices, total_quantity, invoice_value) \
-        .orderBy(col("invoice_value").desc(), col("Country"))
+        .groupBy("Country", "Year") \
+        .agg(
+            f.count_distinct("InvoiceNo").alias("num_invoices"),
+            f.sum("Quantity").alias("total_quantity"),
+            f.sum(col("Quantity") * col("UnitPrice")).alias("invoice_value")) \
+        .orderBy(col("Country").asc(), col("Year").asc())
 
     log.info("group_df:")
     group_df.show()
+
+    top10_df=invoice_df \
+        .filter(col("Year") == 2010)\
+        .groupBy("CustomerID")\
+        .agg(f.sum(col("Quantity") * col("UnitPrice")).alias("invoice_value"))\
+        .orderBy(col("invoice_value").desc(), col("CustomerID").isNotNull().asc())\
+        .limit(10)
+
+    log.info("top10_df:")
+    top10_df.show()
 
     spark.stop()

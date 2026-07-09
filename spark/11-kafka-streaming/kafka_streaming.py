@@ -35,7 +35,41 @@ if __name__ == '__main__':
 
     df.printSchema()
 
-    query = df.select(col("value").cast(StringType()).alias("value")) \
+    # Define an example schema for JSON payloads in the `value` column.
+    # Modify this schema to match the actual JSON structure you receive.
+    json_schema = StructType([
+    StructField("id", StringType(), True),
+    StructField("time_stamp", LongType(), True),
+    StructField("ip", StringType(), True),
+    StructField("user_agent", StringType(), True),
+    StructField("resolution", StringType(), True),
+    StructField("device_id", StringType(), True),
+    StructField("api_version", StringType(), True),
+    StructField("store_id", LongType(), True),
+    StructField("local_time", StringType(), True),
+    StructField("show_recommendation", StringType(), True), 
+    StructField("current_url", StringType(), True),
+    StructField("referrer_url", StringType(), True),
+    StructField("email_address", StringType(), True),
+    StructField("collection", StringType(), True),
+    StructField("product_id", StringType(), True),
+    StructField("option", ArrayType(StructType([
+        StructField("option_label", StringType(), True),
+        StructField("option_id", LongType(), True),
+        StructField("value_label", StringType(), True),
+        StructField("value_id", LongType(), True),
+        StructField("quality", StringType(), True),
+        StructField("quality_label", StringType(), True)
+    ])), True)
+])
+
+
+    # Parse JSON string in `value` into a structured column `data`.
+    parsed = df.select(f.from_json(col("value").cast(StringType()), json_schema).alias("data"))
+    parsed.printSchema()
+
+    # Select the fields from the parsed struct so they appear as columns in the output.
+    query = parsed.select("data.*") \
         .writeStream \
         .format("console") \
         .option("truncate", False) \

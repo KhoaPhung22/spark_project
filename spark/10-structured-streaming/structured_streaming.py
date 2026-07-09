@@ -40,10 +40,27 @@ if __name__ == '__main__':
         .groupBy("word") \
         .agg(f.count("*").alias("count"))
 
-    streaming_query = count_df.writeStream \
+    # Requirement 1: words with even count
+    even_count_df = count_df.filter(count_df["count"] % 2 == 0)
+
+    # Requirement 2: words with length > 1 and odd count
+    odd_long_count_df = count_df \
+        .filter((f.length("word") > 1) & (count_df["count"] % 2 == 1))
+
+    # Display requirement 1
+    streaming_query_1 = even_count_df.writeStream \
         .format("console") \
         .outputMode("complete") \
         .trigger(processingTime="20 seconds") \
+        .option("numRows", 100) \
         .start()
 
-    streaming_query.awaitTermination()
+    # Display requirement 2
+    streaming_query_2 = odd_long_count_df.writeStream \
+        .format("console") \
+        .outputMode("complete") \
+        .trigger(processingTime="20 seconds") \
+        .option("numRows", 100) \
+        .start()
+
+    streaming_query_1.awaitTermination()

@@ -30,16 +30,38 @@ if __name__ == '__main__':
 
     log.info("summary_df:")
     summary_df.show()
-
+# Request 1:
     country_window = Window.partitionBy("Country") \
-        .orderBy("WeekNumber")
+        .orderBy(f.col("InvoiceValue").desc())
 
     row_num_df = summary_df.withColumn("RowNum", f.row_number().over(country_window))
+    final_df = row_num_df.orderBy(f.col("Country").asc(), f.col("RowNum").asc())
 
     log.info("row_num_df schema:")
     row_num_df.printSchema()
 
     log.info("row_num_df:")
     row_num_df.show()
+    
+    log.info("final_df schema:")
+    final_df.printSchema()
 
+    log.info("final_df data:")
+    final_df.show(truncate=False)
+#Request 2:
+    country_week_window=Window.partitionBy("Country").orderBy(f.col("WeekNumber"))
+    final_df = summary_df \
+    .withColumn("CumulativeInvoiceValue", f.sum("InvoiceValue").over(country_week_window)) \
+.withColumn("PrevInvoiceValue", f.lag("InvoiceValue").over(country_week_window)) \
+.withColumn(
+    "PercentGrowth", 
+    f.when(
+        f.col("PrevInvoiceValue").isNotNull(),
+        # THe f.round now correctly contains the math AND the number 2
+        f.round(((f.col("InvoiceValue") - f.col("PrevInvoiceValue")) / f.col("PrevInvoiceValue")) * 100, 2)
+    ).otherwise(None)
+)
+    log.info("final_df schema:")
+    final_df.show(truncate=False)
+    
     spark.stop()

@@ -38,7 +38,7 @@ if __name__ == '__main__':
         """
         select Country, count(1) as count 
         from survey_view 
-        where Age < 40 
+        WHERE Age < 40 AND (lower(Gender) = 'male' OR lower(Gender) = 'm')
         group by Country 
         order by count(1) desc
         """)
@@ -49,10 +49,8 @@ if __name__ == '__main__':
     genderDf = surveyDf \
         .select(col('Gender'),
                 col('Country'),
-                f.when(('male' == f.lower(col('Gender'))) | ('m' == f.lower(col('Gender'))), 1)
-                .otherwise(0).alias('num_male'),
-                f.when(('female' == f.lower(col('Gender'))) | ('f' == f.lower(col('Gender'))), 1)
-                .otherwise(0).alias('num_female'))
+                f.when(f.lower(f.trim(col('Gender'))).isin('male','man','m'), 1).otherwise(0).alias('num_male'),
+                f.when(f.lower(f.trim(col('Gender'))).isin('female','woman','f'), 1).otherwise(0).alias('num_female'))
 
     genderDf.show()
 
@@ -63,5 +61,16 @@ if __name__ == '__main__':
         .orderBy('Country')
 
     aggDf.show()
-
+# # List of the country has male <40
+#     surveyDf.createOrReplaceTempView("survey_view")
+#     count_maleDf = spark.sql(
+#     """
+#         select Country, count(*) as count
+#         FROM survey_view
+#         WHERE Age < 40 AND (lower(Gender) = 'male' OR lower(Gender) = 'm')
+#         GROUP BY Country
+#         ORDER BY count DESC
+#     """)
+#     log.info("count_maleDf: ")
+#     count_maleDf.show()
     spark.stop()
