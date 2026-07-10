@@ -5,6 +5,7 @@ from pyspark.sql.functions import (
 from config import get_jdbc_properties
 from db import merge_staging_to_warehouse
 from browser.browser import parse_browser_udf
+from geo import location_udf
 
 def foreach_batch(batch_df, batch_id):
     try:
@@ -28,6 +29,8 @@ def foreach_batch(batch_df, batch_id):
             .withColumn("os",            lit("unknown"))
             .withColumn("location_data", location_udf(col("ip")))
         )
+        # Adding this to debug
+        enriched_df.select("ip", "location_data").show(5, truncate=False)
         enriched_df.show(truncate=False)
         staging_df = enriched_df.select(
             lit(str(batch_id)).alias("batch_id"),
@@ -41,7 +44,6 @@ def foreach_batch(batch_df, batch_id):
             col("day"),
             col("month"),
             col("year"),
-            col("ip").alias("location_id"),
             to_json(col("option")).alias("option"),
             col("api_version"),
             col("collection"),
@@ -53,7 +55,10 @@ def foreach_batch(batch_df, batch_id):
             col("os"),
             col("ip").alias("location_id"),
             col("location_data.country").alias("country"),
+            col("location_data.region").alias("region"),
             col("location_data.city").alias("city"),
+            col("location_data.latitude").alias("latitude"),
+            col("location_data.longitude").alias("longitude")
         )
         jdbc_props = get_jdbc_properties()
         try:

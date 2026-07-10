@@ -15,6 +15,16 @@ if __name__ == "__main__":
         .config("spark.jars.packages", "org.postgresql:postgresql:42.6.0") \
         .getOrCreate()
     print("Start TestExternalPythonLib")
+
+    # --- NEW: Distribute custom modules to executors ---
+    spark.sparkContext.addFile("/spark/99-project/IP2LOCATION-LITE-DB1.BIN")
+    spark.sparkContext.addPyFile("/spark/99-project/geo.py")
+    
+    # spark.sparkContext.addPyFile("/spark/99-project/db.py")
+    # spark.sparkContext.addPyFile("/spark/99-project/config.py")
+    # spark.sparkContext.addPyFile("/spark/99-project/kafka_utils.py")
+    # spark.sparkContext.addPyFile("/spark/99-project/stream_processor.py")
+
     ensure_database_schema()
 
     # (Optional) Quick test of the browser UDF

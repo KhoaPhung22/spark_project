@@ -37,7 +37,12 @@ def ensure_database_schema():
         CREATE TABLE IF NOT EXISTS dim_location (
             location_id TEXT PRIMARY KEY,
             ip          TEXT,
-            location    TEXT
+            country     TEXT,
+            region      TEXT,
+            city        TEXT,
+            latitude    TEXT,
+            longitude   TEXT,
+            location    TEXT  
         )
         """,
         """
@@ -94,7 +99,12 @@ def ensure_database_schema():
             email        TEXT,
             user_agent   TEXT,
             browser      TEXT,
-            os           TEXT
+            os           TEXT,
+            country      TEXT,
+            region       TEXT,
+            city         TEXT,
+            latitude     TEXT,
+            longitude    TEXT
         )
         """,
     ]
@@ -197,11 +207,28 @@ def merge_staging_to_warehouse(batch_id):
             (
                 "dim_location",
                 """
-                INSERT INTO dim_location (location_id, ip, location)
-                SELECT DISTINCT location_id, location_id AS ip, NULL AS location
+                INSERT INTO dim_location (
+                    location_id, ip, country, region, city, latitude, longitude, location
+                )
+                SELECT DISTINCT
+                    location_id,
+                    location_id AS ip,
+                    country,
+                    region,
+                    city,
+                    latitude,
+                    longitude,
+                    CONCAT_WS(', ', country, region, city) AS location
                 FROM staging_logs
                 WHERE batch_id = %s AND location_id IS NOT NULL
-                ON CONFLICT (location_id) DO NOTHING
+                ON CONFLICT (location_id) DO UPDATE SET
+                    ip         = EXCLUDED.ip,
+                    country    = EXCLUDED.country,
+                    region     = EXCLUDED.region,
+                    city       = EXCLUDED.city,
+                    latitude   = EXCLUDED.latitude,
+                    longitude  = EXCLUDED.longitude,
+                    location   = EXCLUDED.location
                 """
             ),
             (

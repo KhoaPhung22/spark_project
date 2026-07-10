@@ -9,6 +9,6 @@ dependencies:
   - ua-parser
   - user-agents
   - pip
-  -ip2location
   - pip:
     - psycopg2-binary
+    - ip2location
